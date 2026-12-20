@@ -1,0 +1,5 @@
+//matricula (una lletra majuscula seguida de 8 numeros)
+string _m;
+//longitud del contenidor (10, 20 o 30)
+nat _l;
+

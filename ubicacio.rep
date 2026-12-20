@@ -1,0 +1,7 @@
+//els atributs representen la ubicació
+//d'un contenidor al terminal
+//en format <_filera, _placa, _pis>
+int _filera;
+int _placa;
+int _pis;
+

@@ -1,0 +1,88 @@
+//les dimensions fixes de la terminal:
+//_n: nombre de fileres (eix i).
+//_m: nombre de places per filera (eix j).
+//_h: nombre màxim de pisos (eix k).
+nat _n, _m, _h;
+
+//indica l’estratègia d’emmagatzematge utilitzada per la terminal.
+//FIRST_FIT o LLIURE
+//Aquest camp condiciona el comportament dels mètodes d’inserció i
+//de reinserció de contenidors des de l’àrea d’espera.
+estrategia _stra;
+
+//comptabilitza el nombre total d’operacions de grua realitzades per la terminal des de la seva creació.
+//Insercions i retirades de contenidors del magatzem.
+//Moviments entre el magatzem i l’àrea d’espera.
+nat _ops_grua = 0;
+
+//l’àrea d’espera de la terminal.
+//Només guarda la matrícula (la resta d’informació es troba a _cat).
+list<string> _espera;
+
+
+//********************************************
+//cell --> una unitat bàsica de _grid.
+//Cada cell --> una plaça concreta <i,j,k>.
+//_matricula: la matrícula del contenidor que ocupa aquesta plaça. Buida --> plaça lliure.
+//_left: indica si aquesta plaça és la més a l’esquerra del contenidor
+//Només una plaça per contenidor té _left = true.
+//permet identificar en O(1) la ubicació oficial del contenidor quan ocupa diverses places
+struct cell {
+    string _matricula = "";
+   //_left == true -> ijk a retornar en on(matricula)
+    bool _left = false;
+};
+
+
+//*******************************************
+//encapsula la informació associada a un contenidor identificat per matrícula.
+//_pos: magatzem: <i,j,k> ; espera: <-1,0,0> ; inexistent: <-1,-1,-1>
+//_len: longitud del contenidor en peus (valors possibles: 10, 20 o 30).
+//permet accedir en temps constant a la informació bàsica de cada contenidor.
+struct info_cont {
+    ubicacio _pos = ubicacio(-1, -1, -1);
+    nat _len = 0;    
+};
+
+//********************************************
+//_cat --> catàleg (taula de dispersió implementada a cataleg<info_cont>) que actua
+//com a índex per matrícula: per a cada matrícula m existent a la terminal, guarda un registre info_cont.
+//permet respondre consultes on(m) i longitud(m) en temps esperat O(1).
+//permet localitzar ràpidament el contenidor a retirar sense escanejar tota la _grid.
+cataleg<info_cont> _cat;
+
+//***********************************************
+//_grid == representació explícita de l’àrea d’emmagatzematge.
+//i = filera (0.._n-1) --- k = pis (0.._h-1) --- j = plaça (0.._m-1).
+//Cada cell _grid[i][k][j] representa l’estat de la ubicació <i,j,k>:
+//Observació: un contenidor de longitud 20/30 ocupa 2/3 places consecutives, i per tant
+//apareix repetit a _matricula de totes aquestes places; només a la plaça inicial té _left = true.
+//_grid --> [_n][_h][_m]
+//_n == espais enters individuals
+//_h == alçada màxima de cada espai
+//_m == espais lineals de cada _n
+
+cell*** _grid = nullptr;
+
+//***********************************************
+
+void _alloc_grid(nat n, nat h, nat m);
+void _free_grid() noexcept;
+void _clear(nat i, nat k, nat j_b, nat len) noexcept;
+
+bool _can_place(nat i, nat k, nat j_b, nat len) const noexcept;
+void _place(const string &mat, nat i, nat k, nat j_b, nat len);
+
+bool _find_lliure(nat len, nat &oi, nat &ok, nat &oj_b) const noexcept;
+bool _find_first_fit(nat len, nat &oi, nat &ok, nat &oj_b) const noexcept;
+
+void _reinsert_waiting_first_fit();
+void _reinsert_waiting_lliure();
+
+bool _intersecta(nat a0, nat a1, nat b0, nat b1) const noexcept;
+
+static bool array_contains(const string* a, nat n, const string& x);
+
+
+
+

@@ -1,0 +1,38 @@
+//Hem decidit implementar el cataleg amb una taula de dispersio amb sinonims encadenats indirectes per les seguents raons:
+//  +Eficiencia: Les operacions d'acces, insercio i eliminacio tenen un cost mitja de Θ(1)
+//  +Flexibilitat: L'us de llistes enllacades externes permet gestionar les colisions de manera dinamica segons les necessitats de memoria
+//  +Adaptabilitat: Mitjancant la redispersio, mantenim un factor de carrega 
+//   baix (inferior a 0.75), assegurant que el rendiment no decreixi quan el cataleg creix.
+//  +Gestio de copia: Les operacions de copia i assignacio requereixen 
+//   duplicar tota l'estructura node a node (cost Θ(_M+_quants)), sent les funcions més costoses de la classe.
+//Ens ha semblat que aquesta estructura es la mes adequada per a un diccionari 
+//on les consultes son molt frequents, ja que optimitza el temps de resposta 
+//respecte a altres alternatives vistes a curs. Una taula de dispersió ens 
+// ofereix un cost mitjà constant Θ(1), superant el cost logaritmic Θ(log n) 
+// que oferirien estructures basades en arbres (com un AVL o un BST), que 
+// haurien estat l'alternativa principal.
+
+struct node_hash {
+    //Clau
+    string _k;
+    
+    //Valor associat a la clau
+    Valor _v;
+    
+    //Punter al seguent node en cas de colissio
+    node_hash *_seg;
+};
+
+//taula de punters a node_hash
+node_hash **_taula ;
+
+//mida de la taula
+nat _M ; 
+
+//num d’elements guardats al diccionari
+nat _quants ;
+
+long h(const string &k) const;
+void redispersio();
+static void esborra_nodes(node_hash *p);
+
